@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Available Elections{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Page Heading -->
+    <h1 class="text-3xl font-bold text-gray-800 mb-4 text-center sm:text-left">Available Elections</h1>
+
+    {% if elections %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            {% for election in elections %}
+            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between">
+                
+                <!-- Election Info -->
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">{{ election.title }}</h2>
+                    <p class="text-gray-600 mb-4 line-clamp-3">{{ election.description }}</p>
+                </div>
+
+                <!-- Election Dates -->
+                <div class="flex justify-between text-sm text-gray-500 mb-4">
+                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                        Start: {{ election.start_date|date:"M d, Y" }}
+                    </span>
+                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full">
+                        End: {{ election.end_date|date:"M d, Y" }}
+                    </span>
+                </div>
+
+                <!-- View Candidates Button -->
+                <a href="{% url 'polls:election_detail' election.id %}" 
+                   class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors text-center">
+                   View Candidates
+                </a>
+            </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <p class="text-gray-600 text-lg text-center">No elections available at the moment.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Vote in {{ election.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white shadow-md rounded p-6">
+    <h2 class="text-2xl font-bold mb-4">Vote in: {{ election.name }}</h2>
+    <p class="mb-4 text-gray-600">Start: {{ election.start_date }} | End: {{ election.end_date }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="space-y-4">
+            {% for candidate in candidates %}
+            <label class="block p-4 border rounded hover:bg-gray-100 cursor-pointer">
+                <input type="radio" name="candidate" value="{{ candidate.id }}" required>
+                <span class="ml-2 font-semibold">{{ candidate.name }}</span>
+                {% if candidate.party %}
+                <span class="text-gray-500">({{ candidate.party }})</span>
+                {% endif %}
+            </label>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+            Submit Vote
+        </button>
+    </form>
+</div>
+{% endblock %}

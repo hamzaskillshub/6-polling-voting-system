@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ election.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Election Header -->
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h1 class="text-3xl font-bold text-gray-800">{{ election.name }}</h1>
+        <p class="text-gray-600 mt-2">{{ election.description }}</p>
+    </div>
+
+    <!-- Election Dates Card -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-blue-50 text-blue-800 p-4 rounded-lg shadow flex flex-col items-center">
+            <span class="font-semibold text-lg">Start Date</span>
+            <span class="mt-2 text-gray-700">{{ election.start_date|date:"M d, Y H:i" }}</span>
+        </div>
+        <div class="bg-red-50 text-red-800 p-4 rounded-lg shadow flex flex-col items-center">
+            <span class="font-semibold text-lg">End Date</span>
+            <span class="mt-2 text-gray-700">{{ election.end_date|date:"M d, Y H:i" }}</span>
+        </div>
+    </div>
+
+    <!-- Voting Section -->
+    {% if user.is_authenticated %}
+        {% if has_voted %}
+            <div class="bg-green-100 text-green-800 p-4 rounded shadow text-center">
+                ✅ You have already voted in this election.
+            </div>
+            <div class="text-center">
+                <a href="{% url 'polls:election_results' election.id %}" 
+                   class="inline-block bg-gray-700 text-white px-6 py-2 rounded hover:bg-gray-800 transition-colors mt-2">
+                   View Results
+                </a>
+            </div>
+        {% else %}
+            {% if election.start_date > now or election.end_date < now %}
+                <div class="bg-yellow-100 text-yellow-800 p-4 rounded shadow text-center">
+                    ⚠️ Voting is not active for this election.
+                </div>
+            {% else %}
+                <form method="POST" class="bg-white p-6 rounded-lg shadow-md space-y-6">
+                    {% csrf_token %}
+                    <h2 class="text-xl font-semibold text-gray-700">Select a Candidate:</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {% for candidate in election.candidates.all %}
+                            <label class="flex flex-col items-center bg-gray-50 p-4 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer">
+                                {% if candidate.photo %}
+                                    <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" class="w-24 h-24 rounded-full mb-2 object-cover">
+                                {% endif %}
+                                <input type="radio" name="candidate" value="{{ candidate.id }}" class="mt-2 h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                <span class="text-gray-800 font-semibold mt-2">{{ candidate.name }}</span>
+                                {% if candidate.party %}
+                                    <span class="text-sm text-gray-500 mt-1">({{ candidate.party }})</span>
+                                {% endif %}
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                        Cast Vote
+                    </button>
+                </form>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        <div class="bg-red-100 text-red-700 p-4 rounded shadow text-center">
+            ⚠️ You must <a href="{% url 'polls:login' %}" class="underline font-medium">login</a> to vote.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
